@@ -72,7 +72,7 @@ Como parte desse processo, foi desenvolvida uma integração com a API ViaCEP pa
 
 ## Diagrama do Banco de Dados ##
 
-<img src="docs/MER.png" alt="Diagrama do Banco de Dados" height="300" width="700" />
+<img src="docs/MER.png" alt="Diagrama do Banco de Dados" height="400" width="700" />
 
 
 ## Entidades

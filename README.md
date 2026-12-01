@@ -12,6 +12,7 @@
   * [Campos Críticos](#campos-críticos)
 * [Documentação da API](#documentação-da-api)
 * [Configurações do Ambiente](#configurações-do-ambiente)
+* [Documentação Técnica do Projeto](#documentação-técnica-do-projeto)
 
 ## Visão Geral
 <div align="justify">
@@ -42,32 +43,33 @@ Como parte desse processo, foi desenvolvida uma integração com a API ViaCEP pa
 ## Estrutura do Projeto
 
 ```text
-├── API/                                      # Camada de servidor web e entrega de dados
-│   ├── public/                               # Arquivos estáticos do front-end
-│   │   └── index.html                        # Interface web para consulta dos dados
-│   ├── auth.js                               # Lógica de autenticação e segurança
-│   ├── db.js                                 # Configuração e conexão com o banco de dados
-│   └── server.js                             # Inicialização do servidor e rotas da API
-├── docs/                                     # Documentação e material visual do projeto
-│   └── mer.png                               # Diagrama do Modelo Entidade-Relacionamento (MER)
-├── ETL/                                      # Pipeline de Extração, Transformação e Carga
-│   ├── data/                                 # Armazenamento de dados brutos ou processados
-│   │   ├── cache_viacep.json                 # Cache local para requisições do ViaCEP
-│   │   └── clientes_distribuidora_vetor.csv  # Dados brutos/processados dos clientes
-│   ├── test/                                 # Testes
-│   │   ├── Viacep.test.js                    # Testes unitários da integração com o ViaCEP
-│   │   └── transform.test.js                 # Testes unitários das regras de transformação
-│   ├── extract.js                            # Extração dos dados de origem
-│   ├── index.js                              # Orquestrador que executa o fluxo completo de ETL
-│   ├── load.js                               # Inserção dos dados tratados no banco de dados
-│   ├── transform.js                          # Limpeza, padronização e enriquecimento dos dados
-│   └── viacep.js                             # Consulta de endereços na API pública do ViaCEP
-├── sql/                                      # Scripts de banco de dados
-│   └── Empresa.Primora.sql                   # Script SQL para criação das tabelas e estrutura
-├── .gitignore                                # Arquivos ignorados pelo controle de versão (Git)
-├── README.md                                 # Documentação geral e guia de uso do projeto
-├── package-lock.json                         # Trava das versões exatas das dependências
-└── package.json                              # Metadados, scripts e dependências do Node.js
+├── API/                                               # Camada de servidor web e entrega de dados
+│   ├── public/                                        # Arquivos estáticos do front-end
+│   │   └── index.html                                 # Interface web para consulta dos dados
+│   ├── auth.js                                        # Lógica de autenticação e segurança
+│   ├── db.js                                          # Configuração e conexão com o banco de dados
+│   └── server.js                                      # Inicialização do servidor e rotas da API
+├── docs/                                              # Documentação e material visual do projeto
+│   ├── Documentação Técnica - Projeto ETL em JS.pdf   # Documentação técnica completa do projeto
+│   └── mer.png                                        # Diagrama do Modelo Entidade-Relacionamento (MER)
+├── ETL/                                               # Pipeline de Extração, Transformação e Carga
+│   ├── data/                                          # Armazenamento de dados brutos ou processados
+│   │   ├── cache_viacep.json                          # Cache local para requisições do ViaCEP
+│   │   └── clientes_distribuidora_vetor.csv           # Dados brutos/processados dos clientes
+│   ├── test/                                          # Testes
+│   │   ├── Viacep.test.js                             # Testes unitários da integração com o ViaCEP
+│   │   └── transform.test.js                          # Testes unitários das regras de transformação
+│   ├── extract.js                                     # Extração dos dados de origem
+│   ├── index.js                                       # Orquestrador que executa o fluxo completo de ETL
+│   ├── load.js                                        # Inserção dos dados tratados no banco de dados
+│   ├── transform.js                                   # Limpeza, padronização e enriquecimento dos dados
+│   └── viacep.js                                      # Consulta de endereços na API pública do ViaCEP
+├── sql/                                               # Scripts de banco de dados
+│   └── Empresa.Primora.sql                            # Script SQL para criação das tabelas e estrutura
+├── .gitignore                                         # Arquivos ignorados pelo controle de versão (Git)
+├── README.md                                          # Documentação geral e guia de uso do projeto
+├── package-lock.json                                  # Trava das versões exatas das dependências
+└── package.json                                       # Metadados, scripts e dependências do Node.js
 ```
 
 ## Diagrama do Banco de Dados ##
@@ -244,3 +246,9 @@ npm run api
 O processo lê `ETL/data/clientes_distribuidora_vetor.csv`, normaliza os dados e
 grava empresas, vendedores, telefones e endereços em uma única transação. As
 empresas existentes são atualizadas quando o ETL é executado novamente.
+
+## Documentação Técnica do Projeto ##
+Este documento contém a explicação das regras adotadas e seus limites conhecidos, bem como um relatório curto.
+
+
+[Visualizar Documentação Técnica](<./docs/Documentação Técnica - Projeto ETL em JS.pdf>)

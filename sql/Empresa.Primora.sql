@@ -144,3 +144,6 @@ VALUES (
     'admin'
 );
 
+UPDATE usuarios
+SET senha = 'admin1'
+WHERE email = 'admin@primora.com';

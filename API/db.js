@@ -87,15 +87,16 @@ async function adicionarEmpresa(empresa) {
 
         const { rows } = await client.query(
             `INSERT INTO empresa (
-                id_empresa, cnpj, razao_social, email, id_vendedor
+                id_empresa, cnpj, razao_social, email, data_cadastro, id_vendedor
             )
-            VALUES ($1, $2, $3, $4, $5)
+            VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING *`,
             [
                 empresa.id_empresa,
                 empresa.cnpj,
                 empresa.razao_social,
                 empresa.email ?? null,
+                empresa.data_cadastro ?? null,
                 empresa.id_vendedor ?? null,
             ]
         );
@@ -211,6 +212,7 @@ async function contarAjustes() {
     return rows;
 }
 
+// Atualiza só os campos enviados (os que vierem vazios mantêm o valor atual)
 async function atualizarEmpresa(id, empresa) {
     const client = await pool.connect();
 
@@ -222,13 +224,15 @@ async function atualizarEmpresa(id, empresa) {
              SET cnpj = COALESCE($1, cnpj),
                  razao_social = COALESCE($2, razao_social),
                  email = COALESCE($3, email),
-                 id_vendedor = COALESCE($4, id_vendedor)
-             WHERE id_empresa = $5
+                 data_cadastro = COALESCE($4, data_cadastro),
+                 id_vendedor = COALESCE($5, id_vendedor)
+             WHERE id_empresa = $6
              RETURNING *`,
             [
                 empresa.cnpj ?? null,
                 empresa.razao_social ?? null,
                 empresa.email ?? null,
+                empresa.data_cadastro ?? null,
                 empresa.id_vendedor ?? null,
                 id
             ]
@@ -251,25 +255,43 @@ async function atualizarEmpresa(id, empresa) {
     }
 }
 
+// Exclui a empresa e tudo que depende dela. As tabelas filhas não têm
+// ON DELETE CASCADE, então precisam ser apagadas primeiro, na mesma transação.
 async function excluirEmpresa(id) {
-    const { rows } = await pool.query(
-        `DELETE FROM empresa
-         WHERE id_empresa = $1
-         RETURNING *`,
-        [id]
-    );
+    const client = await pool.connect();
 
-    return rows[0] ?? null;
+    try {
+        await client.query("BEGIN");
+
+        await client.query("DELETE FROM auditoria WHERE id_empresa = $1", [id]);
+        await client.query("DELETE FROM telefone WHERE id_empresa = $1", [id]);
+        await client.query("DELETE FROM endereco WHERE id_empresa = $1", [id]);
+
+        const { rows } = await client.query(
+            "DELETE FROM empresa WHERE id_empresa = $1 RETURNING *",
+            [id]
+        );
+
+        await client.query("COMMIT");
+        return rows[0] ?? null;
+    } catch (erro) {
+        await client.query("ROLLBACK");
+        throw erro;
+    } finally {
+        client.release();
+    }
 }
 
-    async function selecionarUsuarioPorEmail(email) {
-        const{rows}=  await pool.query(
-            `SELECT id_usuario, nome, email, senha, perfil from usuarios
-            where email =$1`,
-            [email]
-        );
-        return rows [0] ?? null;
-    }
+// Usuário para o login
+async function selecionarUsuarioPorEmail(email) {
+    const { rows } = await pool.query(
+        `SELECT id_usuario, nome, email, senha, perfil
+         FROM usuarios
+         WHERE email = $1`,
+        [email]
+    );
+    return rows[0] ?? null;
+}
 
 export default {
     pool,
@@ -285,5 +307,4 @@ export default {
     atualizarEmpresa,
     excluirEmpresa,
     selecionarUsuarioPorEmail,
-
 };
